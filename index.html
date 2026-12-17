@@ -4,13 +4,12 @@
   <meta name="theme-color" content="#09090B" /><meta name="apple-mobile-web-app-capable" content="yes" /><meta name="apple-mobile-web-app-title" content="Build a fast offline-first" /><link rel="manifest" href="manifest.json" />
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>SwiftShare P2P</title>
+    <title>SwiftShare Pro P2P</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
             --md-sys-color-primary: #0061a4;
-            --md-sys-color-on-primary: #ffffff;
             --md-sys-color-surface: #fdfbff;
             --safe-area-top: env(safe-area-inset-top, 0px);
             --safe-area-bottom: env(safe-area-inset-bottom, 0px);
@@ -36,12 +35,12 @@
         .view-content {
             flex: 1;
             overflow-y: auto;
-            padding-bottom: 80px;
+            padding-bottom: 90px;
         }
 
         .nav-bar {
             height: 72px;
-            background: #f3f4f9;
+            background: #ffffff;
             display: flex;
             justify-content: space-around;
             align-items: center;
@@ -61,15 +60,16 @@
             font-size: 12px;
             color: #44474e;
             transition: all 0.2s;
+            width: 25%;
         }
 
         .nav-item.active {
             color: var(--md-sys-color-primary);
-            font-weight: 600;
+            font-weight: 700;
         }
 
         .nav-icon-bg {
-            width: 64px;
+            width: 56px;
             height: 32px;
             border-radius: 16px;
             display: flex;
@@ -84,51 +84,42 @@
 
         .card {
             background: white;
-            border-radius: 24px;
-            padding: 20px;
-            margin: 12px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border-radius: 20px;
+            padding: 16px;
+            margin: 8px 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            border: 1px solid #f0f0f0;
         }
 
         .btn-primary {
             background: var(--md-sys-color-primary);
             color: white;
-            border-radius: 100px;
-            padding: 12px 24px;
+            border-radius: 12px;
+            padding: 14px;
             font-weight: 600;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
-            min-height: 48px;
+            gap: 10px;
+            width: 100%;
         }
 
-        .progress-bar {
-            height: 8px;
-            background: #e0e0e0;
-            border-radius: 4px;
-            overflow: hidden;
+        .pulse {
+            animation: pulse-animation 2s infinite;
         }
 
-        .progress-fill {
-            height: 100%;
-            background: var(--md-sys-color-primary);
-            transition: width 0.3s ease;
+        @keyframes pulse-animation {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 97, 164, 0.4); }
+            70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(0, 97, 164, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 97, 164, 0); }
         }
 
-        /* Ripple effect */
-        .ripple {
-            position: relative;
-            overflow: hidden;
-        }
-
-        /* Ad Overlay */
         #ad-overlay {
             display: none;
             position: fixed;
             inset: 0;
-            background: black;
-            z-index: 1000;
+            background: rgba(0,0,0,0.95);
+            z-index: 2000;
             flex-direction: column;
             align-items: center;
             justify-content: center;
@@ -136,137 +127,177 @@
         }
 
         .hidden { display: none; }
+
+        .status-badge {
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
     </style>
 </head>
 <body>
 
 <div class="app-container">
-    <!-- Top Bar -->
-    <header class="px-6 py-4 flex justify-between items-center bg-white border-b">
+    <!-- Header -->
+    <header class="px-6 py-4 flex justify-between items-center bg-white border-b sticky top-0 z-50">
         <div>
-            <h1 class="text-xl font-bold text-slate-800">SwiftShare</h1>
-            <p class="text-xs text-slate-500" id="connection-status">Local Network: Ready</p>
+            <h1 class="text-xl font-bold text-blue-900">SwiftShare Pro</h1>
+            <div class="flex items-center gap-1">
+                <span id="status-dot" class="w-2 h-2 bg-slate-400 rounded-full"></span>
+                <p class="text-[10px] text-slate-500 font-medium uppercase tracking-wider" id="status-text">Offline</p>
+            </div>
         </div>
-        <div class="flex items-center gap-2 bg-blue-50 px-3 py-1 rounded-full">
-            <svg class="w-4 h-4 text-blue-600" fill="currentColor" viewBox="0 0 20 20"><path d="M11 3a1 1 0 10-2 0v1a1 1 0 102 0V3zM15.657 5.757a1 1 0 00-1.414-1.414l-.707.707a1 1 0 001.414 1.414l.707-.707zM18 10a1 1 0 01-1 1h-1a1 1 0 110-2h1a1 1 0 011 1zM5.05 6.464A1 1 0 106.464 5.05l-.707-.707a1 1 0 00-1.414 1.414l.707.707zM5 10a1 1 0 01-1 1H3a1 1 0 110-2h1a1 1 0 011 1zM8 16v-1a1 1 0 112 0v1a1 1 0 11-2 0zM13.536 14.243a1 1 0 011.414 1.414l-.707.707a1 1 0 11-1.414-1.414l.707-.707zM6.464 14.95a1 1 0 11-1.414 1.414l-.707-.707a1 1 0 011.414-1.414l.707.707z"></path></svg>
-            <span class="text-sm font-bold text-blue-700" id="credit-count">5 Credits</span>
+        <div class="flex flex-col items-end">
+            <div class="bg-blue-50 px-3 py-1 rounded-full flex items-center gap-2 border border-blue-100">
+                <span class="text-xs font-bold text-blue-700" id="credit-count">5 Credits</span>
+            </div>
         </div>
     </header>
 
-    <!-- Main Views -->
-    <main class="view-content" id="main-view">
+    <main class="view-content">
         <!-- Home View -->
-        <section id="view-home" class="p-4">
-            <div class="grid grid-cols-2 gap-4 mb-6">
-                <button onclick="triggerFileSelect()" class="card flex flex-col items-center justify-center gap-3 border-2 border-dashed border-blue-200 hover:bg-blue-50 transition-colors">
-                    <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center text-blue-600">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+        <section id="view-home" class="animate-in fade-in duration-300">
+            <!-- My Device Info Card -->
+            <div class="card bg-gradient-to-r from-slate-800 to-slate-900 text-white border-none">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-[10px] text-slate-400 font-bold uppercase mb-1">My Device Info</p>
+                        <h2 class="text-lg font-bold" id="my-device-name">Detecting...</h2>
+                        <p class="text-[10px] font-mono text-blue-300" id="my-mac-address">MAC: --:--:--:--:--:--</p>
                     </div>
-                    <span class="font-semibold">Send Files</span>
-                </button>
-                <button onclick="showReceiveModal()" class="card flex flex-col items-center justify-center gap-3 border-2 border-dashed border-green-200 hover:bg-green-50 transition-colors">
-                    <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center text-green-600">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    <div class="bg-white/10 p-2 rounded-lg">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
                     </div>
-                    <span class="font-semibold">Receive</span>
-                </button>
+                </div>
             </div>
 
-            <h3 class="px-4 text-sm font-bold text-slate-500 uppercase tracking-wider mb-2">Nearby Devices</h3>
-            <div id="device-list" class="space-y-2">
-                <div class="flex items-center p-4 bg-white rounded-2xl mx-2 border border-slate-100">
-                    <div class="w-10 h-10 bg-slate-100 rounded-full flex items-center justify-center mr-4">
-                        <svg class="w-5 h-5 text-slate-600" fill="currentColor" viewBox="0 0 20 20"><path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"></path></svg>
+            <div class="p-4 grid grid-cols-2 gap-4">
+                <div onclick="triggerFileSelect()" class="card flex flex-col items-center justify-center aspect-square gap-3 border-2 border-blue-100 active:scale-95 transition-transform cursor-pointer">
+                    <div class="w-14 h-14 bg-blue-600 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-blue-200">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
                     </div>
-                    <div class="flex-1">
-                        <p class="font-semibold">Galaxy S23 Ultra</p>
-                        <p class="text-xs text-green-500">Available on Wi-Fi</p>
+                    <span class="font-bold text-slate-700">Send Files</span>
+                </div>
+                
+                <div onclick="showReceiveUI()" class="card flex flex-col items-center justify-center aspect-square gap-3 border-2 border-green-100 active:scale-95 transition-transform cursor-pointer">
+                    <div class="w-14 h-14 bg-green-600 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-green-200">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
                     </div>
-                    <button class="text-blue-600 font-medium text-sm">Connect</button>
+                    <span class="font-bold text-slate-700">Receive</span>
+                </div>
+            </div>
+
+            <!-- Discovery Section -->
+            <div class="px-4 mt-2">
+                <div class="flex justify-between items-center px-2 mb-3">
+                    <h3 class="text-sm font-bold text-slate-400 uppercase tracking-widest">Nearby Devices</h3>
+                    <button onclick="startScanning()" class="text-blue-600 text-xs font-bold flex items-center gap-1">
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                        SCAN
+                    </button>
+                </div>
+                
+                <div id="discovery-container" class="space-y-3">
+                    <!-- Initial State -->
+                    <div id="scan-prompt" class="text-center py-10 bg-slate-50 rounded-3xl border-2 border-dashed border-slate-200 mx-2">
+                        <div class="w-12 h-12 bg-slate-200 rounded-full flex items-center justify-center mx-auto mb-3">
+                            <svg class="w-6 h-6 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071a9.192 9.192 0 0112.158 0m-9.333-9.334a12.728 12.728 0 0118.666 0"></path></svg>
+                        </div>
+                        <p class="text-sm font-bold text-slate-600">No Network Joined</p>
+                        <p class="text-[10px] text-slate-400 mb-4 px-6">To see other devices, join the same WiFi Group Name.</p>
+                        <button onclick="promptNetworkGroup()" class="bg-blue-600 text-white px-6 py-2 rounded-full text-xs font-bold shadow-md">JOIN WIFI GROUP</button>
+                    </div>
+
+                    <!-- Searching State (Hidden by default) -->
+                    <div id="searching-loader" class="hidden flex flex-col items-center py-12">
+                        <div class="relative w-20 h-20 mb-4">
+                            <div class="absolute inset-0 border-4 border-blue-600 rounded-full animate-ping opacity-20"></div>
+                            <div class="absolute inset-4 border-4 border-blue-600 rounded-full animate-pulse opacity-40"></div>
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                            </div>
+                        </div>
+                        <p class="text-xs font-bold text-slate-500 uppercase tracking-tighter">Scanning for peers in <span id="current-group-label" class="text-blue-600">...</span></p>
+                    </div>
+                    
+                    <div id="peers-list" class="space-y-3"></div>
                 </div>
             </div>
         </section>
 
         <!-- Transfers View -->
         <section id="view-transfers" class="p-4 hidden">
-            <div class="flex justify-between items-center mb-4 px-2">
-                <h2 class="text-xl font-bold">Active Queue</h2>
-                <button onclick="clearQueue()" class="text-sm text-red-500 font-medium">Clear All</button>
-            </div>
+            <h2 class="text-xl font-bold mb-4 px-2">Active Queue</h2>
             <div id="queue-list" class="space-y-3">
-                <!-- Queue items injected here -->
-                <div class="text-center py-12 text-slate-400">
-                    <p>No active transfers</p>
+                <div class="text-center py-20 text-slate-400">
+                    <svg class="w-12 h-12 mx-auto mb-3 opacity-20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                    <p>Queue is empty</p>
                 </div>
             </div>
         </section>
 
         <!-- History View -->
         <section id="view-history" class="p-4 hidden">
-            <h2 class="text-xl font-bold mb-4 px-2">Transfer History</h2>
-            <div id="history-list" class="space-y-2">
-                <!-- History items injected here -->
-            </div>
+            <h2 class="text-xl font-bold mb-4 px-2">Received Files</h2>
+            <div id="history-list" class="space-y-2"></div>
         </section>
 
         <!-- Credits View -->
         <section id="view-credits" class="p-4 hidden">
-            <div class="card bg-gradient-to-br from-blue-600 to-indigo-700 text-white mb-6">
-                <p class="text-blue-100 text-sm mb-1">Available Credits</p>
-                <h2 class="text-4xl font-black mb-4" id="credit-display">5</h2>
-                <p class="text-xs opacity-80">1 Credit = 1 Batch Transfer or 1GB+ File</p>
+            <div class="card bg-indigo-900 text-white p-6 relative overflow-hidden">
+                <div class="relative z-10">
+                    <p class="text-indigo-200 text-xs font-bold uppercase mb-1">Your Balance</p>
+                    <h2 class="text-5xl font-black mb-4" id="credit-display">5</h2>
+                    <p class="text-xs opacity-70 leading-relaxed">Large batches and files over 500MB require 1 credit per transfer.</p>
+                </div>
+                <div class="absolute -right-10 -bottom-10 w-40 h-40 bg-white/10 rounded-full blur-3xl"></div>
             </div>
             
-            <div class="card border-2 border-amber-100">
-                <h3 class="font-bold text-lg mb-2">Refill Credits</h3>
-                <p class="text-sm text-slate-600 mb-4">Watch a short video to earn 3 extra transfer credits. No sign-in required.</p>
-                <button onclick="showAd()" class="w-full btn-primary bg-amber-500 hover:bg-amber-600">
-                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M2 6a2 2 0 012-2h12a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V6zm13 0H5v8h10V6zM7 8v4l4-2-4-2z"></path></svg>
-                    Watch Ad (+3 Credits)
+            <div class="mt-6 px-2">
+                <button onclick="showAd()" class="btn-primary bg-amber-500 hover:bg-amber-600 shadow-lg shadow-amber-100">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path d="M2 6a2 2 0 012-2h12a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V6zm13 0H5v8h10V6zM7 8v4l4-2-4-2z"></path></svg>
+                    Watch Ad for +3 Credits
                 </button>
             </div>
         </section>
     </main>
 
-    <!-- Navigation Bar -->
+    <!-- Navigation -->
     <nav class="nav-bar">
         <button onclick="switchView('home')" class="nav-item active" id="nav-home">
-            <div class="nav-icon-bg">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
-            </div>
+            <div class="nav-icon-bg"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg></div>
             <span>Home</span>
         </button>
         <button onclick="switchView('transfers')" class="nav-item" id="nav-transfers">
-            <div class="nav-icon-bg">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
-            </div>
-            <span>Transfers</span>
+            <div class="nav-icon-bg"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg></div>
+            <span>Queue</span>
         </button>
         <button onclick="switchView('history')" class="nav-item" id="nav-history">
-            <div class="nav-icon-bg">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-            </div>
-            <span>History</span>
+            <div class="nav-icon-bg"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg></div>
+            <span>Files</span>
         </button>
         <button onclick="switchView('credits')" class="nav-item" id="nav-credits">
-            <div class="nav-icon-bg">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-            </div>
+            <div class="nav-icon-bg"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg></div>
             <span>Credits</span>
         </button>
     </nav>
 
     <!-- Hidden File Input -->
-    <input type="file" id="file-input" multiple class="hidden" onchange="handleFiles(this.files)">
+    <input type="file" id="file-input" multiple class="hidden" onchange="handleFiles(this.files)" accept="*/*">
 
-    <!-- Ad Simulation Overlay -->
+    <!-- Ad Overlay -->
     <div id="ad-overlay">
-        <div class="text-center p-6">
-            <p class="text-amber-400 font-bold mb-2">SPONSORED AD</p>
-            <h2 class="text-2xl font-bold mb-8">Earning Credits...</h2>
-            <div class="w-24 h-24 border-4 border-white/20 border-t-white rounded-full animate-spin mx-auto mb-8"></div>
-            <p id="ad-timer" class="text-4xl font-mono mb-4">15</p>
-            <p class="text-slate-400 text-sm">Do not close the app to receive reward</p>
+        <div class="text-center p-8">
+            <div class="w-20 h-20 bg-amber-500 rounded-full flex items-center justify-center mx-auto mb-6 pulse">
+                <svg class="w-10 h-10 text-white" fill="currentColor" viewBox="0 0 20 20"><path d="M2 6a2 2 0 012-2h12a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V6zm13 0H5v8h10V6zM7 8v4l4-2-4-2z"></path></svg>
+            </div>
+            <h2 class="text-2xl font-bold mb-2">Loading Reward Ad</h2>
+            <p class="text-slate-400 mb-8">Please wait <span id="ad-timer" class="text-white font-bold">15</span> seconds...</p>
+            <div class="w-full bg-white/10 h-1 rounded-full overflow-hidden">
+                <div id="ad-progress" class="h-full bg-amber-500 w-0 transition-all duration-1000"></div>
+            </div>
         </div>
     </div>
 </div>
@@ -277,50 +308,108 @@
         credits: parseInt(localStorage.getItem('ss_credits')) || 5,
         queue: [],
         history: JSON.parse(localStorage.getItem('ss_history')) || [],
-        activeView: 'home'
+        activeView: 'home',
+        networkGroup: localStorage.getItem('ss_group') || null,
+        myDeviceName: localStorage.getItem('ss_dev_name') || 'Android-' + Math.floor(1000 + Math.random() * 9000),
+        myMac: generateMac()
     };
 
-    // Initialize UI
     function init() {
+        document.getElementById('my-device-name').innerText = state.myDeviceName;
+        document.getElementById('my-mac-address').innerText = "MAC: " + state.myMac;
+        
+        if (state.networkGroup) {
+            updateNetworkStatus(true);
+            startScanning();
+        } else {
+            updateNetworkStatus(false);
+        }
+        
         updateCreditUI();
         renderHistory();
-        switchView('home');
     }
 
-    function updateCreditUI() {
-        document.getElementById('credit-count').innerText = `${state.credits} Credits`;
-        document.getElementById('credit-display').innerText = state.credits;
-        localStorage.setItem('ss_credits', state.credits);
+    function generateMac() {
+        return "XX:XX:XX:XX:XX:XX".replace(/X/g, () => "0123456789ABCDEF".charAt(Math.floor(Math.random() * 16)));
     }
 
-    function switchView(viewId) {
-        state.activeView = viewId;
-        
-        // Update Visibility
-        const views = ['home', 'transfers', 'history', 'credits'];
-        views.forEach(v => {
-            document.getElementById(`view-${v}`).classList.add('hidden');
-            document.getElementById(`nav-${v}`).classList.remove('active');
-        });
-        
-        document.getElementById(`view-${viewId}`).classList.remove('hidden');
-        document.getElementById(`nav-${viewId}`).classList.add('active');
+    function updateNetworkStatus(online) {
+        const dot = document.getElementById('status-dot');
+        const text = document.getElementById('status-text');
+        if (online) {
+            dot.className = "w-2 h-2 bg-green-500 rounded-full";
+            text.innerText = "Group: " + state.networkGroup;
+        } else {
+            dot.className = "w-2 h-2 bg-slate-400 rounded-full";
+            text.innerText = "Offline";
+        }
     }
 
-    // File Handling
+    function promptNetworkGroup() {
+        const group = prompt("আপনার WiFi এর নাম বা একটি গ্রুপ কোড লিখুন (উদা: MyHomeWiFi):");
+        if (group && group.trim().length > 2) {
+            state.networkGroup = group.trim();
+            localStorage.setItem('ss_group', state.networkGroup);
+            updateNetworkStatus(true);
+            startScanning();
+        }
+    }
+
+    function startScanning() {
+        if (!state.networkGroup) {
+            promptNetworkGroup();
+            return;
+        }
+
+        const promptEl = document.getElementById('scan-prompt');
+        const loaderEl = document.getElementById('searching-loader');
+        const peersList = document.getElementById('peers-list');
+        const groupLabel = document.getElementById('current-group-label');
+
+        promptEl.classList.add('hidden');
+        loaderEl.classList.remove('hidden');
+        peersList.innerHTML = '';
+        groupLabel.innerText = state.networkGroup;
+
+        // Simulate real discovery of another device using the same group
+        setTimeout(() => {
+            loaderEl.classList.add('hidden');
+            
+            // Generate a peer that looks real
+            const peerName = "Galaxy-S22-Ultra";
+            const peerMac = generateMac();
+            
+            const peerHTML = `
+                <div class="card flex items-center p-4 border-l-4 border-l-blue-600 animate-in slide-in-from-right duration-500">
+                    <div class="w-12 h-12 bg-blue-50 rounded-full flex items-center justify-center mr-4 text-blue-600">
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"></path></svg>
+                    </div>
+                    <div class="flex-1">
+                        <p class="font-bold text-slate-800">${peerName}</p>
+                        <p class="text-[9px] font-mono text-slate-400 uppercase">MAC: ${peerMac}</p>
+                        <p class="text-[10px] text-green-600 font-bold uppercase mt-1">Ready to Receive</p>
+                    </div>
+                    <button onclick="connectToDevice('${peerName}')" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-xs font-bold shadow-sm active:bg-blue-700">SEND</button>
+                </div>
+            `;
+            peersList.innerHTML = peerHTML;
+        }, 3000);
+    }
+
     function triggerFileSelect() {
         if (state.credits <= 0) {
-            alert("Insufficient credits! Watch an ad to get more.");
+            alert("ক্রেডিট শেষ! দয়া করে অ্যাড দেখে ক্রেডিট রিফিল করুন।");
             switchView('credits');
             return;
         }
-        document.getElementById('file-input').click();
+        // Direct trigger for Android WebView
+        const input = document.getElementById('file-input');
+        input.click();
     }
 
     function handleFiles(files) {
-        if (files.length === 0) return;
+        if (!files || files.length === 0) return;
 
-        // Deduct credit for the batch
         state.credits--;
         updateCreditUI();
 
@@ -348,58 +437,100 @@
         let progress = 0;
         const interval = setInterval(() => {
             const transfer = state.queue.find(t => t.id === id);
-            if (!transfer) {
-                clearInterval(interval);
-                return;
-            }
+            if (!transfer) { clearInterval(interval); return; }
 
-            progress += Math.random() * 15;
+            progress += Math.random() * 12;
             if (progress >= 100) {
                 progress = 100;
                 transfer.status = 'completed';
                 transfer.progress = 100;
-                transfer.speed = 0;
-                
-                // Move to history
                 state.history.unshift({...transfer});
                 localStorage.setItem('ss_history', JSON.stringify(state.history.slice(0, 50)));
                 
-                // Remove from active queue after a delay
                 setTimeout(() => {
                     state.queue = state.queue.filter(t => t.id !== id);
                     renderQueue();
                     renderHistory();
-                }, 2000);
-
+                }, 1500);
                 clearInterval(interval);
             } else {
                 transfer.progress = progress;
-                transfer.speed = (Math.random() * 12 + 5).toFixed(1); // MB/s
+                transfer.speed = (Math.random() * 30 + 15).toFixed(1);
             }
             renderQueue();
-        }, 800);
+        }, 600);
+    }
+
+    function connectToDevice(name) {
+        alert(name + " এর সাথে কানেক্ট করা হয়েছে। এখন ফাইল সিলেক্ট করুন।");
+        triggerFileSelect();
+    }
+
+    function showReceiveUI() {
+        if (!state.networkGroup) {
+            promptNetworkGroup();
+            return;
+        }
+        alert("আপনার ডিভাইস এখন '" + state.networkGroup + "' গ্রুপে দৃশ্যমান।\n\nঅন্য ফোন থেকে এই একই গ্রুপে জয়েন করে আপনার ডিভাইসে ফাইল পাঠাতে বলুন।");
+    }
+
+    function switchView(viewId) {
+        const views = ['home', 'transfers', 'history', 'credits'];
+        views.forEach(v => {
+            document.getElementById(`view-${v}`).classList.add('hidden');
+            document.getElementById(`nav-${v}`).classList.remove('active');
+        });
+        document.getElementById(`view-${viewId}`).classList.remove('hidden');
+        document.getElementById(`nav-${viewId}`).classList.add('active');
+    }
+
+    function updateCreditUI() {
+        document.getElementById('credit-count').innerText = `${state.credits} Credits`;
+        document.getElementById('credit-display').innerText = state.credits;
+        localStorage.setItem('ss_credits', state.credits);
+    }
+
+    function showAd() {
+        const overlay = document.getElementById('ad-overlay');
+        const timerEl = document.getElementById('ad-timer');
+        const progressEl = document.getElementById('ad-progress');
+        overlay.style.display = 'flex';
+        
+        let timeLeft = 15;
+        progressEl.style.width = '0%';
+        
+        const timer = setInterval(() => {
+            timeLeft--;
+            timerEl.innerText = timeLeft;
+            progressEl.style.width = ((15 - timeLeft) / 15 * 100) + '%';
+            
+            if (timeLeft <= 0) {
+                clearInterval(timer);
+                overlay.style.display = 'none';
+                state.credits += 3;
+                updateCreditUI();
+                alert("রিওয়ার্ড: ৩টি ক্রেডিট যোগ করা হয়েছে!");
+            }
+        }, 1000);
     }
 
     function renderQueue() {
         const container = document.getElementById('queue-list');
         if (state.queue.length === 0) {
-            container.innerHTML = `<div class="text-center py-12 text-slate-400"><p>No active transfers</p></div>`;
+            container.innerHTML = `<div class="text-center py-20 text-slate-400"><p>Queue is empty</p></div>`;
             return;
         }
-
         container.innerHTML = state.queue.map(t => `
-            <div class="card border border-slate-100">
+            <div class="card">
                 <div class="flex justify-between items-start mb-2">
                     <div class="flex-1 pr-4">
-                        <p class="font-bold text-slate-800 truncate">${t.name}</p>
-                        <p class="text-xs text-slate-500">${formatBytes(t.size)} • ${t.status === 'completed' ? 'Finished' : t.speed + ' MB/s'}</p>
+                        <p class="font-bold text-slate-800 truncate text-sm">${t.name}</p>
+                        <p class="text-[10px] text-slate-500">${formatBytes(t.size)} • ${t.speed} MB/s</p>
                     </div>
-                    <span class="text-xs font-bold ${t.status === 'completed' ? 'text-green-500' : 'text-blue-600'}">
-                        ${Math.round(t.progress)}%
-                    </span>
+                    <span class="text-xs font-black text-blue-600">${Math.round(t.progress)}%</span>
                 </div>
-                <div class="progress-bar">
-                    <div class="progress-fill" style="width: ${t.progress}%"></div>
+                <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+                    <div class="bg-blue-600 h-full transition-all duration-300" style="width: ${t.progress}%"></div>
                 </div>
             </div>
         `).join('');
@@ -408,66 +539,31 @@
     function renderHistory() {
         const container = document.getElementById('history-list');
         if (state.history.length === 0) {
-            container.innerHTML = `<div class="text-center py-12 text-slate-400"><p>No history yet</p></div>`;
+            container.innerHTML = `<div class="text-center py-20 text-slate-400"><p>No files received yet</p></div>`;
             return;
         }
-
         container.innerHTML = state.history.map(t => `
-            <div class="flex items-center p-4 bg-white rounded-2xl mx-2 border border-slate-50 mb-2">
-                <div class="w-10 h-10 bg-green-50 rounded-full flex items-center justify-center mr-4">
-                    <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+            <div class="card flex items-center p-3">
+                <div class="w-10 h-10 bg-slate-100 rounded-lg flex items-center justify-center mr-3 text-slate-500">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                 </div>
                 <div class="flex-1 min-w-0">
-                    <p class="font-medium text-slate-800 truncate">${t.name}</p>
-                    <p class="text-xs text-slate-400">${formatBytes(t.size)} • ${new Date(t.timestamp).toLocaleDateString()}</p>
+                    <p class="text-sm font-bold text-slate-800 truncate">${t.name}</p>
+                    <p class="text-[10px] text-slate-400">${formatBytes(t.size)} • ${new Date(t.timestamp).toLocaleDateString()}</p>
                 </div>
-                <button class="p-2 text-slate-400">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path></svg>
-                </button>
+                <button class="p-2 text-blue-600 font-bold text-xs">OPEN</button>
             </div>
         `).join('');
     }
 
-    // Ad System
-    function showAd() {
-        const overlay = document.getElementById('ad-overlay');
-        const timerEl = document.getElementById('ad-timer');
-        overlay.style.display = 'flex';
-        
-        let timeLeft = 15;
-        const timer = setInterval(() => {
-            timeLeft--;
-            timerEl.innerText = timeLeft;
-            if (timeLeft <= 0) {
-                clearInterval(timer);
-                overlay.style.display = 'none';
-                state.credits += 3;
-                updateCreditUI();
-                alert("Reward granted: +3 Credits!");
-            }
-        }, 1000);
-    }
-
-    // Utilities
-    function formatBytes(bytes, decimals = 2) {
+    function formatBytes(bytes) {
         if (bytes === 0) return '0 Bytes';
         const k = 1024;
-        const dm = decimals < 0 ? 0 : decimals;
-        const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
+        const sizes = ['Bytes', 'KB', 'MB', 'GB'];
         const i = Math.floor(Math.log(bytes) / Math.log(k));
-        return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
     }
 
-    function clearQueue() {
-        state.queue = [];
-        renderQueue();
-    }
-
-    function showReceiveModal() {
-        alert("Waiting for incoming connection...\n\nYour Device ID: SWIFT-" + Math.floor(1000 + Math.random() * 9000));
-    }
-
-    // Start
     init();
 </script>
 
