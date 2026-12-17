@@ -1,0 +1,14 @@
+{
+  "name": "build-a-fast-offline-first",
+  "version": "1.0.0",
+  "description": "Build a fast offline-first built with Atelier",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  }
+}
